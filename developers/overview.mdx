@@ -1,0 +1,83 @@
+---
+title: "Marketplace Geliştirici Programı"
+sidebarTitle: "Genel Bakış"
+description: "GurStore Marketplace'te uygulama ve tema yayımlamanın kuralları: onaylı geliştirici, kodsuz uygulamalar, inceleme, fiyat ve komisyon."
+keywords:
+  - "marketplace"
+  - "geliştirici"
+  - "uygulama"
+  - "tema"
+  - "yayımlama"
+---
+
+GurStore Marketplace, GurLabs'in onayladığı geliştiricilerin uygulama ve temalarını GurStore mağazalarına sunmasını sağlar. Mağaza sahipleri bunları yönetim panelindeki **Marketplace** sayfasından inceleyip kurar.
+
+## Temel Kurallar
+
+<CardGroup cols={2}>
+  <Card title="Mağazada kod çalışmaz" icon="shield-check">
+    Uygulamanız mağaza sunucusunda kod çalıştırmaz. Kendi sunucunuzda çalışır ve mağazaya webhook, MCP ve panel içi sayfa ile bağlanır.
+  </Card>
+  <Card title="Yalnız onaylı geliştiriciler" icon="badge-check">
+    Yayımlamak için GurLabs geliştirici onayı gerekir. gurstore.net panelindeki **Geliştirici Ol** bölümünden başvurun.
+  </Card>
+  <Card title="Her sürüm incelenir" icon="clipboard-check">
+    Her sürüm otomatik kontrolden ve GurLabs incelemesinden geçer. Hedef süre 5 iş günüdür.
+  </Card>
+  <Card title="Yalnız onaylanan izinler" icon="lock">
+    Uygulamanız yalnız mağaza sahibinin kurulumda onayladığı izinlerle veri alır.
+  </Card>
+</CardGroup>
+
+## Yayıncı Doğrulaması
+
+| Yayın türü | Gerekenler |
+| --- | --- |
+| Ücretsiz | Doğrulanmış e-posta adresi ve geliştirici profilinizde GitHub adresi |
+| Ücretli (abonelik veya tek seferlik) | Yukarıdakilere ek olarak vergi numarası. Vergi numaranız GurLabs tarafından doğrulanmadan ücretli bir sürüm incelemeye gönderilemez. |
+
+Profilinizi gurstore.net panelinde **Geliştirici → Marketplace yayınlarım** bölümünden düzenlersiniz. Vergi numaranızı değiştirirseniz doğrulama yeniden yapılır.
+
+## Neler Yayımlayabilirsiniz
+
+<Tabs>
+  <Tab title="Uygulamalar">
+    Bir uygulama yalnız bir `app.json` manifestinden oluşur; pakete dosya eklenemez. Mağazaya üç yoldan bağlanır:
+
+    * **Webhook:** Mağazadaki olaylar sunucunuza imzalı HTTP isteğiyle gelir.
+    * **MCP:** Mağazanın AI asistanı sunduğunuz araçları kullanabilir. Mağaza sahibi hangi araçlara izin vereceğini seçer ve her çağrıyı onaylar.
+    * **Panel içi sayfa:** Ayar sayfanız mağaza yönetim panelinde gömülü olarak açılır.
+
+    Ayrıntılar: [Uygulama manifesti](/developers/app-manifest).
+  </Tab>
+  <Tab title="Temalar">
+    Temalar Blade şablonları, stil ve görsel dosyalarından oluşur. Şablonlarda sunucu kodu çalıştıran yapılar otomatik olarak reddedilir. Ayrıntılar: [Tema paketleri](/developers/themes).
+  </Tab>
+</Tabs>
+
+## Fiyatlandırma ve Komisyon
+
+| Model | Açıklama |
+| --- | --- |
+| Ücretsiz | Her mağaza ücretsiz kurar. |
+| Aylık abonelik | Mağaza her ay öder. İptal, dönem sonunda geçerli olur. |
+| Tek seferlik | Mağaza bir kez öder. İlk satın almada 14 gün içinde iade edilebilir. |
+
+GurLabs komisyonu satış tutarının **%10**'udur. Ödemeleri ve faturayı, satıcı (Merchant of Record) olarak Kelviq yürütür.
+
+<Warning>
+  Ücretli ürünler katalogda görünür ancak ödeme altyapısı (Kelviq) devreye girene kadar satın alınamaz ve kurulamaz. Ücretsiz ürünler bugünden kurulabilir.
+</Warning>
+
+Yayındaki bir ürünün fiyat modelini panelden değiştiremezsiniz; bunun için GurLabs ile iletişime geçin.
+
+## Sonraki Adımlar
+
+<CardGroup cols={2}>
+  <Card title="Hızlı başlangıç" icon="rocket" href="/developers/quickstart">
+    Komut satırı aracıyla ilk uygulamanızı oluşturup incelemeye gönderin.
+  </Card>
+  <Card title="İnceleme süreci" icon="clipboard-check" href="/developers/review">
+    Gönderdiğiniz sürümün başına neler gelir.
+  </Card>
+</CardGroup>

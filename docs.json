@@ -146,6 +146,22 @@
             ]
           }
         ]
+      },
+      {
+        "tab": "Geliştiriciler",
+        "groups": [
+          {
+            "group": "Marketplace",
+            "pages": [
+              "developers/overview",
+              "developers/quickstart",
+              "developers/app-manifest",
+              "developers/webhooks",
+              "developers/themes",
+              "developers/review"
+            ]
+          }
+        ]
       }
     ]
   },

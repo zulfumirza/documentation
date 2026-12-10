@@ -1,0 +1,73 @@
+---
+title: "Tema Paketleri"
+sidebarTitle: "Tema Paketleri"
+description: "Marketplace temalarının dosya yapısı, izin verilen dosya türleri ve otomatik taramada reddedilen yapılar."
+keywords:
+  - "tema"
+  - "blade"
+  - "theme.json"
+  - "tarama"
+  - "marketplace"
+---
+
+Bir tema Blade şablonları, stil, betik ve görsel dosyalarından oluşur. Temalar mağaza sunucusunda şablon olarak işlendiği için her sürüm otomatik bir taramadan geçer; sunucu kodu çalıştıran yapılar gönderimi engeller.
+
+## Dosya Yapısı
+
+```text
+neon-pro/
+├── theme.json
+├── layouts/
+│   └── app.blade.php
+├── pages/
+│   └── home.blade.php
+└── assets/
+    ├── theme.css
+    └── logo.png
+```
+
+`theme.json` zorunludur; en az `name` ve `version` içermelidir. `version`, gönderdiğiniz sürüm numarasıyla aynı olmalıdır. `layouts/` altında bir düzen şablonu yoksa uyarı alırsınız.
+
+```bash
+npx @gurstore/cli init neon-pro --type theme
+cd neon-pro
+npx @gurstore/cli validate
+npx @gurstore/cli publish
+```
+
+## Sınırlar
+
+| Kural | Değer |
+| --- | --- |
+| Metin dosyaları | `.blade.php`, `.css`, `.js`, `.json`, `.svg`, `.txt`, `.md` |
+| İkili dosyalar | `.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.ico`, `.woff`, `.woff2` |
+| En fazla dosya | 400 |
+| En fazla toplam boyut | 5 MB |
+
+Düz `.php` dosyaları, nokta ile başlayan dosyalar (`.env` gibi), `..` içeren yollar ve listede olmayan dosya türleri reddedilir.
+
+## Reddedilen Yapılar
+
+Blade şablonlarında şunlar kullanılamaz:
+
+* `<?php`, `<?=` ve `@php` blokları
+* `@inject`
+* Değişkenle dinamik şablon yükleme: `@include($view)` gibi
+* Uygulama sınıflarına doğrudan erişim: `\App\...`, `\Illuminate\...`
+* Facade çağrıları: `DB::`, `Http::`, `Storage::`, `Cache::`, `Auth::`, `Config::` ve benzerleri
+* `env()` ve `config()`
+* `exec`, `system`, `eval`, `file_get_contents`, `unserialize` gibi tehlikeli PHP fonksiyonları
+* `$_GET`, `$_POST`, `$_SERVER` gibi süper global değişkenler
+
+JavaScript dosyalarında `eval(` ve `new Function(` kullanılamaz.
+
+## İncelemede Kontrol Edilenler
+
+Şu yapılar gönderimi engellemez, ancak uyarı üretir ve incelemede ayrıca bakılır:
+
+* Kaçışsız çıktı (`{!! !!}`): XSS açısından kontrol edilir.
+* Dış kaynaktan yüklenen `<script src="https://...">`.
+
+<Note>
+  Marketplace temalarının mağazalara kurulumu henüz açık değildir. Temalarınızı bugünden gönderip onaylatabilirsiniz; onaylı temalar katalogda görünür.
+</Note>
