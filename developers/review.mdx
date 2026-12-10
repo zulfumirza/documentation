@@ -1,0 +1,47 @@
+---
+title: "İnceleme Süreci"
+sidebarTitle: "İnceleme Süreci"
+description: "Gönderdiğiniz sürümün otomatik kontrolü, GurLabs incelemesi, tam ve hızlı inceleme, ret ve askıya alma."
+keywords:
+  - "inceleme"
+  - "onay"
+  - "ret"
+  - "5 iş günü"
+  - "marketplace"
+---
+
+Her sürüm iki aşamadan geçer: gönderim anında otomatik kontrol, ardından GurLabs incelemesi.
+
+<Steps>
+  <Step title="Otomatik kontrol">
+    Manifest veya tema dosyaları anında denetlenir. Hata varsa sürüm kaydedilmez ve hataların listesi döner. Uyarılar sürümle birlikte incelemeciye iletilir.
+  </Step>
+  <Step title="İnceleme kuyruğu">
+    Sürüm kuyruğa alınır ve bir hedef tarih atanır: gönderimden itibaren **5 iş günü** (hafta sonları sayılmaz). Kuyrukta aynı anda yalnız bir sürümünüz bekleyebilir.
+  </Step>
+  <Step title="Karar">
+    Onaylanan sürüm hemen yayına girer. Reddedilen sürümde GurLabs'in gerekçesi panelde ve `gurstore status` çıktısında görünür. Reddedilen bir güncelleme, yayındaki sürümü etkilemez.
+  </Step>
+</Steps>
+
+## Tam ve Hızlı İnceleme
+
+| Durum | İnceleme |
+| --- | --- |
+| İlk sürüm | Tam |
+| İzin listesi önceki onaylı sürümden farklı | Tam |
+| İzinler aynı kalan uygulama güncellemesi | Hızlı |
+| Tema güncellemesi (ilk onaydan sonra) | Hızlı |
+
+Yeni bir izin istediğinizde mağaza sahipleri de güncellemeyi kurmadan önce yeni izni onaylamak zorundadır.
+
+## İncelemede Bakılanlar
+
+* İstenen her iznin gerçekten kullanılıp kullanılmadığı ve gerekçesinin doğruluğu. Yüksek riskli izinler ayrıca sorgulanır.
+* Webhook, MCP ve panel içi sayfa adreslerinin çalışır durumda olması.
+* Temalarda kaçışsız çıktı ve dış betikler.
+* Açıklamanın ürünü doğru anlatması.
+
+## Askıya Alma
+
+GurLabs, telif şikâyeti veya güvenlik sorunu gibi durumlarda bir yayını gerekçesiyle askıya alabilir. Askıdaki yayın katalogdan kalkar, düzenlenemez ve yeni sürüm gönderilemez.

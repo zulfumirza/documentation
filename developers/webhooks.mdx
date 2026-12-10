@@ -115,7 +115,7 @@ Mağaza sahibi uygulamanızın sayfasını açtığında `admin_page.url` adresi
 | `gs_context` | Base64 kodlu JSON: `store_id`, `store`, `app`, `user`, `role`, `exp` |
 | `gs_signature` | `HMAC_SHA256(mağazaya özel imza anahtarı, gs_context)` (hex) |
 
-`user`, kullanıcıyı mağaza ve uygulama bazlı tanımlayan bir özettir; e-posta veya gerçek kimlik içermez. `exp` 5 dakika sonrasını gösteren Unix zamanıdır.
+`user`, kullanıcıyı uygulamanız için tanımlayan bir özettir; e-posta veya gerçek kimlik içermez. `exp` 5 dakika sonrasını gösteren Unix zamanıdır.
 
 ```javascript context.js
 export function verifyContext(gsContext, gsSignature) {
@@ -123,6 +123,7 @@ export function verifyContext(gsContext, gsSignature) {
   if (context.exp < Date.now() / 1000) return null;
   const storeSecret = 'whsec_' + crypto.createHmac('sha256', APP_SECRET).update(context.store_id).digest('hex');
   const expected = crypto.createHmac('sha256', storeSecret).update(gsContext).digest('hex');
+  if (!/^[a-f0-9]{64}$/.test(gsSignature || '')) return null;
   return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(gsSignature)) ? context : null;
 }
 ```
