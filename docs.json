@@ -146,6 +146,15 @@
             ]
           }
         ]
+      },
+      {
+        "tab": "Geliştiriciler",
+        "groups": [
+          {
+            "group": "Marketplace",
+            "pages": []
+          }
+        ]
       }
     ]
   },
