@@ -152,7 +152,9 @@
         "groups": [
           {
             "group": "Marketplace",
-            "pages": []
+            "pages": [
+              "developers/overview"
+            ]
           }
         ]
       }
