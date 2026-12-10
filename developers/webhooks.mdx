@@ -1,0 +1,130 @@
+---
+title: "Webhook ve İmza Doğrulama"
+sidebarTitle: "Webhook ve İmzalar"
+description: "Mağazadan gelen olayları ve panel içi sayfa bağlamını uygulama anahtarınızla nasıl doğrularsınız."
+keywords:
+  - "webhook"
+  - "imza"
+  - "hmac"
+  - "store_id"
+  - "gs_context"
+  - "doğrulama"
+---
+
+Mağazalar olayları sunucunuza imzalı HTTP istekleriyle gönderir. Her isteği işlemeden önce imzayı doğrulayın.
+
+## Anahtarlar
+
+| Anahtar | Nerede | Açıklama |
+| --- | --- | --- |
+| Uygulama anahtarı (`gsapp_...`) | gurstore.net panelinde **Marketplace yayınlarım → Uygulama anahtarı** | Yalnız sizde ve GurStore merkezinde bulunur. Gizli tutun. |
+| `store_id` (`st_...`) | Her olayda ve panel bağlamında | Mağazayı tanımlar; gizli değildir. |
+| Mağazaya özel imza anahtarı | Siz hesaplarsınız | `"whsec_" + HMAC_SHA256(uygulama anahtarı, store_id)` (hex). |
+
+Mağaza bu anahtarı kurulumda GurStore merkezinden alır. Bir mağaza başka bir mağazanın anahtarını hesaplayamaz, çünkü uygulama anahtarınızı bilmez.
+
+## Olay İsteği
+
+```http
+POST /gurstore HTTP/1.1
+Content-Type: application/json
+User-Agent: GurStore-Marketplace/1.0
+X-GurStore-Event: order.completed
+X-GurStore-Signature: t=1765390000,v1=5f1c...e9
+```
+
+```json
+{
+  "id": "6f1c2c1e-0d1b-4c58-9a8f-2b8b7d3c9a10",
+  "event": "order.completed",
+  "store_id": "st_0123456789abcdef01234567",
+  "store": "https://magaza.ornek.com",
+  "sent_at": "2026-12-10T21:00:00+03:00",
+  "data": {
+    "order_id": 5,
+    "order_number": "GS-5",
+    "total": 10.0,
+    "product_ids": [1]
+  }
+}
+```
+
+İmza, `X-GurStore-Signature` başlığındaki zaman damgası (`t`) ile ham gövdenin birleşimidir: `v1 = HMAC_SHA256(imza anahtarı, t + "." + ham gövde)` (hex).
+
+Mağaza yönlendirmeleri izlemez ve 5 saniye içinde 2xx yanıt bekler. Başarısız teslimler mağaza sahibine uygulama kartında gösterilir; olay otomatik olarak yeniden gönderilmez.
+
+## İmzayı Doğrulama
+
+Gövdeyi JSON olarak ayrıştırmadan önce **ham** haliyle saklayın; imza ham baytlar üzerinden hesaplanır.
+
+<CodeGroup>
+
+```javascript verify.js
+import crypto from 'node:crypto';
+
+const APP_SECRET = process.env.GURSTORE_APP_SECRET; // gsapp_...
+
+export function verifyGurStore(rawBody, signatureHeader) {
+  const match = /^t=(\d+),v1=([a-f0-9]{64})$/.exec(signatureHeader || '');
+  if (!match) return null;
+  const [, timestamp, signature] = match;
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return null; // 5 dakika
+
+  const event = JSON.parse(rawBody);
+  const storeSecret = 'whsec_' + crypto.createHmac('sha256', APP_SECRET).update(event.store_id).digest('hex');
+  const expected = crypto.createHmac('sha256', storeSecret).update(`${timestamp}.${rawBody}`).digest('hex');
+
+  const ok = crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signature));
+  return ok ? event : null;
+}
+```
+
+```php verify.php
+<?php
+
+function verify_gurstore(string $rawBody, string $signatureHeader): ?array
+{
+    $appSecret = getenv('GURSTORE_APP_SECRET'); // gsapp_...
+    if (!preg_match('/^t=(\d+),v1=([a-f0-9]{64})$/', $signatureHeader, $m)) {
+        return null;
+    }
+    if (abs(time() - (int) $m[1]) > 300) {
+        return null; // 5 dakika
+    }
+
+    $event = json_decode($rawBody, true);
+    $storeSecret = 'whsec_' . hash_hmac('sha256', (string) ($event['store_id'] ?? ''), $appSecret);
+    $expected = hash_hmac('sha256', $m[1] . '.' . $rawBody, $storeSecret);
+
+    return hash_equals($expected, $m[2]) ? $event : null;
+}
+```
+
+</CodeGroup>
+
+<Tip>
+  Aynı olayı iki kez işlememek için gövdedeki `id` alanını kaydedin ve tekrar geleni yok sayın.
+</Tip>
+
+## Panel İçi Sayfa Bağlamı
+
+Mağaza sahibi uygulamanızın sayfasını açtığında `admin_page.url` adresiniz bir iframe içinde şu sorgu parametreleriyle yüklenir:
+
+| Parametre | Açıklama |
+| --- | --- |
+| `gs_context` | Base64 kodlu JSON: `store_id`, `store`, `app`, `user`, `role`, `exp` |
+| `gs_signature` | `HMAC_SHA256(mağazaya özel imza anahtarı, gs_context)` (hex) |
+
+`user`, kullanıcıyı mağaza ve uygulama bazlı tanımlayan bir özettir; e-posta veya gerçek kimlik içermez. `exp` 5 dakika sonrasını gösteren Unix zamanıdır.
+
+```javascript context.js
+export function verifyContext(gsContext, gsSignature) {
+  const context = JSON.parse(Buffer.from(gsContext, 'base64').toString('utf8'));
+  if (context.exp < Date.now() / 1000) return null;
+  const storeSecret = 'whsec_' + crypto.createHmac('sha256', APP_SECRET).update(context.store_id).digest('hex');
+  const expected = crypto.createHmac('sha256', storeSecret).update(gsContext).digest('hex');
+  return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(gsSignature)) ? context : null;
+}
+```
+
+Doğrulama başarılıysa kendi oturumunuzu başlatın. Sayfanız çerçeve içinde (sandbox: scripts, forms, same-origin, popups) açılır; sayfanızın `X-Frame-Options` veya `frame-ancestors` ayarı mağaza alan adlarında gömülmeye izin vermelidir.

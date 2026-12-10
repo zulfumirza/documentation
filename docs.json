@@ -155,7 +155,8 @@
             "pages": [
               "developers/overview",
               "developers/quickstart",
-              "developers/app-manifest"
+              "developers/app-manifest",
+              "developers/webhooks"
             ]
           }
         ]
