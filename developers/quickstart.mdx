@@ -1,0 +1,77 @@
+---
+title: "İlk Uygulamanızı Yayımlayın"
+sidebarTitle: "Hızlı Başlangıç"
+description: "gurstore komut satırı aracıyla bir uygulama iskeleti oluşturun, doğrulayın ve GurLabs incelemesine gönderin."
+keywords:
+  - "cli"
+  - "gurstore"
+  - "yayımlama"
+  - "npx"
+  - "marketplace"
+---
+
+Bu rehberde bir uygulamayı sıfırdan oluşturup incelemeye gönderirsiniz. Başlamadan önce GurLabs geliştirici onayınızın olduğundan ve geliştirici profilinizde GitHub adresinizin kayıtlı olduğundan emin olun ([Genel bakış](/developers/overview)).
+
+<Note>
+  `@gurstore/cli` paketi npm'de yayımlanana kadar uygulama sürümlerini gurstore.net panelinde **Geliştirici → Marketplace yayınlarım → Sürüm gönder** ile de gönderebilirsiniz. Panel, aşağıdaki araçla aynı kuralları uygular.
+</Note>
+
+<Steps>
+  <Step title="Yayın taslağı oluşturun">
+    gurstore.net panelinde **Geliştirici → Marketplace yayınlarım → Yeni yayın** ile bir taslak oluşturun. Buraya yazdığınız **adres (slug)**, manifestinizdeki `id` ile aynı olmalıdır.
+  </Step>
+  <Step title="Uygulama iskeletini oluşturun">
+    ```bash
+    npx @gurstore/cli init muhasebe-sync --type app
+    cd muhasebe-sync
+    ```
+
+    Araç, geçerli bir `app.json` ve imza doğrulamayı anlatan bir `README.md` oluşturur. Tema için `--type theme` kullanın.
+  </Step>
+  <Step title="Manifesti düzenleyip doğrulayın">
+    `app.json` dosyasında webhook adresinizi, izinleri ve gerekçelerini düzenleyin ([alan referansı](/developers/app-manifest)). Sonra yerelde doğrulayın:
+
+    ```bash
+    npx @gurstore/cli validate
+    ```
+
+    Araç sunucudakiyle aynı kuralları kullanır; burada geçen manifest otomatik kontrolden de geçer.
+  </Step>
+  <Step title="Giriş yapın">
+    Panelde **Komut satırı anahtarları → Anahtar oluştur** ile bir anahtar oluşturun. Anahtar yalnız bir kez gösterilir.
+
+    ```bash
+    npx @gurstore/cli login --token gsd_...
+    ```
+
+    Anahtar yalnız sizin okuyabildiğiniz `~/.gurstore/config.json` dosyasına kaydedilir. CI ortamında `GURSTORE_TOKEN` değişkenini kullanabilirsiniz.
+  </Step>
+  <Step title="İncelemeye gönderin">
+    ```bash
+    npx @gurstore/cli publish
+    ```
+
+    Araç yayınınızı manifestteki `id` ile bulur ve sürümü gönderir. Çıktıda inceleme türü (tam veya hızlı) ve hedef tarih yer alır.
+  </Step>
+  <Step title="Durumu izleyin">
+    ```bash
+    npx @gurstore/cli status
+    ```
+
+    Reddedilen sürümlerde GurLabs'in gerekçesi burada ve panelde görünür.
+  </Step>
+</Steps>
+
+## Komutlar
+
+| Komut | Açıklama |
+| --- | --- |
+| `init <slug> --type app\|theme` | Yeni bir uygulama veya tema iskeleti oluşturur. |
+| `validate` | Bulunduğunuz klasördeki `app.json` veya tema dosyalarını doğrular. |
+| `login --token gsd_...` | Geliştirici anahtarını kaydeder ve yayın izinlerinizi gösterir. |
+| `publish [--slug ad]` | Sürümü incelemeye gönderir. |
+| `status` | Yayınlarınızı ve son sürümlerin inceleme durumunu listeler. |
+
+<Tip>
+  Sürüm numarası her gönderimde öncekilerden büyük olmalıdır ve manifestteki `version` ile aynı olmalıdır. İncelemede bekleyen bir sürümünüz varken yenisini gönderemezsiniz.
+</Tip>
