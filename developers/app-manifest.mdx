@@ -1,0 +1,91 @@
+---
+title: "Uygulama Manifesti (app.json)"
+sidebarTitle: "Uygulama Manifesti"
+description: "Marketplace uygulamasını tanımlayan app.json dosyasının alanları, izinler, webhook olayları, MCP ve panel içi sayfa."
+keywords:
+  - "app.json"
+  - "manifest"
+  - "izin"
+  - "webhook"
+  - "mcp"
+  - "admin_page"
+---
+
+Bir marketplace uygulaması yalnız `app.json` dosyasından oluşur. Mağaza sunucusunda çalışacak kod, PHP dosyası veya sınıf tanımı kabul edilmez.
+
+## Örnek
+
+```json app.json
+{
+  "manifest_version": 1,
+  "id": "muhasebe-sync",
+  "name": "Muhasebe Senkronu",
+  "version": "1.0.0",
+  "description": "Tamamlanan siparişleri muhasebe yazılımına aktarır.",
+  "permissions": [
+    { "key": "orders.read", "reason": "Tamamlanan siparişleri faturalamak için." },
+    { "key": "admin.ui", "reason": "Ayar sayfasını panelde göstermek için." }
+  ],
+  "webhooks": {
+    "order.completed": "https://hooks.ornek.com/gurstore"
+  },
+  "admin_page": {
+    "url": "https://app.ornek.com/gurstore",
+    "label": "Muhasebe ayarları"
+  }
+}
+```
+
+## Alanlar
+
+| Alan | Zorunlu | Açıklama |
+| --- | --- | --- |
+| `manifest_version` | Evet | Her zaman `1`. |
+| `id` | Evet | Küçük harf, rakam ve tire; 3-64 karakter. Yayınınızın adresiyle (slug) aynı olmalıdır. |
+| `name` | Evet | En fazla 80 karakter. |
+| `version` | Evet | Semver biçiminde, örneğin `1.2.0`. Gönderdiğiniz sürüm numarasıyla aynı olmalıdır. |
+| `permissions` | Evet | İstediğiniz izinler. Her izin için mağaza sahibine gösterilecek en az 10 karakterlik bir `reason` yazın. |
+| `webhooks` | Hayır* | Olay adı → https adresi. |
+| `mcp` | Hayır* | `url` (https) ve `auth` (`oauth` veya `none`, varsayılan `oauth`). |
+| `admin_page` | Hayır* | `url` (https) ve menüde görünecek `label`. |
+
+\* `webhooks`, `mcp` ve `admin_page` alanlarından en az biri olmalıdır.
+
+Tüm adresler herkese açık https adresleri olmalıdır. `localhost`, iki nokta içeren adresler ve özel ağ aralıkları (`10.x`, `192.168.x`, `172.16-31.x`, `127.x`, `169.254.x`) reddedilir. Mağaza, kurulumda ve her istekte adresi yeniden denetler.
+
+### Kabul edilmeyen alanlar
+
+`events`, `handlers`, `php`, `routes`, `providers`, `migrations`, `scripts`, `storefront_scripts`, `contributes.settings_route` ve `contributes.menu` gibi sunucu kodu veya çekirdek menüsü gerektiren alanlar otomatik kontrolde reddedilir. Olaylar için `webhooks`, ayar sayfası için `admin_page` kullanın.
+
+## İzinler
+
+| İzin | Risk | Ne sağlar |
+| --- | --- | --- |
+| `orders.read` | Orta | Sipariş olaylarını (`order.completed`) alırsınız. |
+| `admin.ui` | Düşük | `admin_page` ile panelde gömülü sayfa açarsınız. |
+| `mcp.expose` | Orta | `mcp` ile mağaza AI asistanına araç sunarsınız. |
+| `products.read` | Düşük | Ürün olayları için ayrılmıştır. |
+| `customers.read` | Yüksek | Destek talebi olayları için ayrılmıştır. |
+| `products.write`, `orders.write` | Yüksek | Mağaza API erişimi için ayrılmıştır. |
+| `settings.write`, `notifications.send`, `ai.tools` | Düşük / Orta | Gelecek entegrasyonlar için ayrılmıştır. |
+
+<Warning>
+  Şu an mağazalar yalnız `order.completed` olayını gönderir. "Ayrılmıştır" olarak işaretlenen izinlerin henüz işlevsel karşılığı yoktur. Kullanmadığınız izni istemeyin: yüksek riskli izinler incelemede ayrıca sorgulanır ve mağaza sahipleri kurulumda tüm izinleri onaylamak zorundadır.
+</Warning>
+
+## Webhook Olayları
+
+| Olay | Gereken izin | Durum |
+| --- | --- | --- |
+| `order.completed` | `orders.read` | Gönderiliyor |
+| `order.paid` | `orders.read` | Henüz gönderilmiyor |
+| `product.updated` | `products.read` | Henüz gönderilmiyor |
+| `ticket.created` | `customers.read` | Henüz gönderilmiyor |
+
+Olay gövdesi ve imza doğrulama için [Webhook ve imzalar](/developers/webhooks) sayfasına bakın.
+
+## MCP Araçları
+
+`mcp` tanımlarsanız mağaza kurulumda sunucunuzu MCP bağlantısı olarak kaydeder. `auth: "oauth"` ise mağaza sahibi bağlantıyı OAuth ile yetkilendirir. Mağaza, OAuth korumalı kaynak ve yetkilendirme sunucusu bilgisini `/.well-known/oauth-protected-resource` ve `/.well-known/oauth-authorization-server` adreslerinden okur, dinamik istemci kaydı ve PKCE kullanır.
+
+Araçlarınız varsayılan olarak kapalıdır. Mağaza sahibi AI'ın hangi araçları kullanabileceğini ve günlük çağrı sınırını seçer; her çağrı ayrıca onay ister.

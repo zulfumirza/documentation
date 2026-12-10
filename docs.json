@@ -154,7 +154,8 @@
             "group": "Marketplace",
             "pages": [
               "developers/overview",
-              "developers/quickstart"
+              "developers/quickstart",
+              "developers/app-manifest"
             ]
           }
         ]
