@@ -1,0 +1,50 @@
+---
+title: "Süreli Test Mağazası"
+sidebarTitle: "Test Mağazası"
+description: "Uygulama ve temalarınızı denemek için kendi sunucunuzda 30 günlük tam özellikli GurStore lisansı."
+keywords:
+  - "test mağazası"
+  - "sandbox"
+  - "geliştirici lisansı"
+  - "deneme"
+---
+
+Onaylı geliştiriciler, uygulama ve temalarını gerçek bir mağazada denemek için süreli bir GurStore lisansı açabilir. Mağaza sizin sunucunuzda (hazırlık ortamı veya test alan adı) çalışır; lisans süre boyunca Pro paketinin tüm özelliklerini açar.
+
+## Kurallar
+
+| Kural | Değer |
+| --- | --- |
+| Kimler açabilir | Uygulama veya tema geliştiricisi olarak onaylanmış, e-postası doğrulanmış ve profilinde GitHub adresi kayıtlı hesaplar |
+| Süre | 30 gün |
+| Aynı anda | 1 etkin test mağazası |
+| Yıllık sınır | 4 test mağazası |
+| AI kredisi | Başlangıçta 200 kredi (normal mağazalarda daha fazla) |
+| Kullanım | Yalnız geliştirme ve deneme; satış için değildir |
+
+Lisans bir alan adına bağlanır. `localhost` ve IP adresleri kabul edilmez; `test.ornek.com` gibi bir alan adı kullanın. Başka bir lisansa bağlı alan adı alınamaz.
+
+## Açma
+
+<Steps>
+  <Step title="Test mağazası oluşturun">
+    gurstore.net panelinde **Geliştirici → Marketplace yayınlarım → Test mağazası** kartına alan adınızı yazıp **Test mağazası aç** düğmesine basın.
+  </Step>
+  <Step title="Anahtarı kaydedin">
+    Lisans anahtarı (`gs_...`) yalnız bu anda gösterilir. Kopyalayıp güvenli bir yerde saklayın.
+  </Step>
+  <Step title="GurStore'u kurun">
+    GurStore'u o alan adında [kurun](/installation/overview) ve [kurulum sihirbazında](/installation/setup-wizard) bu anahtarı lisans anahtarı olarak girin.
+  </Step>
+  <Step title="Yayınınızı deneyin">
+    Panelde **Marketplace** bölümünden onaylı uygulama veya temanızı kurun. İncelemedeki sürümler katalogda görünmez; webhook ve API akışınızı test mağazasında onaylı bir sürümle deneyin.
+  </Step>
+</Steps>
+
+## Bitiş ve Kapatma
+
+Süre dolunca lisans doğrulaması başarısız olur ve mağaza lisanssız duruma geçer. İşiniz bittiğinde kartın **Kapat** düğmesiyle test mağazasını erkenden kapatabilirsiniz: lisans hemen geçersiz olur ve alan adı serbest kalır, böylece yeni bir test mağazası açabilirsiniz (yıllık sınır içinde).
+
+<Note>
+  Aynı işlemler geliştirici API'sinde de vardır: `GET /developer/test-store`, `POST /developer/test-store` (`{ "domain": "test.ornek.com" }`) ve `DELETE /developer/test-store/{id}`. Oturum veya `gsd_` komut satırı anahtarıyla çalışır.
+</Note>

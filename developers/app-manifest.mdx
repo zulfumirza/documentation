@@ -48,8 +48,9 @@ Bir marketplace uygulaması yalnız `app.json` dosyasından oluşur. Mağaza sun
 | `webhooks` | Hayır* | Olay adı → https adresi. |
 | `mcp` | Hayır* | `url` (https) ve `auth` (`oauth` veya `none`, varsayılan `oauth`). |
 | `admin_page` | Hayır* | `url` (https) ve menüde görünecek `label`. |
+| `install_url` | Hayır\* | Mağaza API anahtarının kurulumda gönderileceği https adresi. Bkz. [Mağaza API'si](#mağaza-apisi). |
 
-\* `webhooks`, `mcp` ve `admin_page` alanlarından en az biri olmalıdır.
+\* `webhooks`, `mcp`, `admin_page` ve `install_url` alanlarından en az biri olmalıdır.
 
 Tüm adresler herkese açık https adresleri olmalıdır. `localhost`, iki nokta içeren adresler ve özel ağ aralıkları (`10.x`, `192.168.x`, `172.16-31.x`, `127.x`, `169.254.x`) reddedilir. Mağaza, kurulumda ve her istekte adresi yeniden denetler.
 
@@ -61,28 +62,62 @@ Tüm adresler herkese açık https adresleri olmalıdır. `localhost`, iki nokta
 
 | İzin | Risk | Ne sağlar |
 | --- | --- | --- |
-| `orders.read` | Orta | Sipariş olaylarını (`order.completed`) alırsınız. |
+| `orders.read` | Orta | Sipariş olaylarını (`order.completed`, `order.paid`) alır, API ile siparişleri okursunuz. |
+| `orders.write` | Yüksek | API ile siparişe not eklersiniz. Durum, ödeme ve teslimat değiştirilemez. |
+| `products.read` | Düşük | `product.updated` olayını alır, API ile ürünleri okursunuz. |
+| `products.write` | Yüksek | API ile fiyat, indirimli fiyat ve yayın durumunu değiştirirsiniz. |
+| `customers.read` | Yüksek | `ticket.created` olayını alır; olaylarda ve API'de müşteri adı ve e-postasını görürsünüz. |
 | `admin.ui` | Düşük | `admin_page` ile panelde gömülü sayfa açarsınız. |
 | `mcp.expose` | Orta | `mcp` ile mağaza AI asistanına araç sunarsınız. |
-| `products.read` | Düşük | Ürün olayları için ayrılmıştır. |
-| `customers.read` | Yüksek | Destek talebi olayları için ayrılmıştır. |
-| `products.write`, `orders.write` | Yüksek | Mağaza API erişimi için ayrılmıştır. |
 | `settings.write`, `notifications.send`, `ai.tools` | Düşük / Orta | Gelecek entegrasyonlar için ayrılmıştır. |
 
 <Warning>
-  Şu an mağazalar yalnız `order.completed` olayını gönderir. "Ayrılmıştır" olarak işaretlenen izinlerin henüz işlevsel karşılığı yoktur. Kullanmadığınız izni istemeyin: yüksek riskli izinler incelemede ayrıca sorgulanır ve mağaza sahipleri kurulumda tüm izinleri onaylamak zorundadır.
+  Kullanmadığınız izni istemeyin: yüksek riskli izinler incelemede ayrıca sorgulanır ve mağaza sahipleri kurulumda tüm izinleri onaylamak zorundadır.
 </Warning>
 
 ## Webhook Olayları
 
 | Olay | Gereken izin | Durum |
 | --- | --- | --- |
-| `order.completed` | `orders.read` | Gönderiliyor |
-| `order.paid` | `orders.read` | Henüz gönderilmiyor |
-| `product.updated` | `products.read` | Henüz gönderilmiyor |
-| `ticket.created` | `customers.read` | Henüz gönderilmiyor |
+| `order.completed` | `orders.read` | Teslimat tamamlandığında |
+| `order.paid` | `orders.read` | Ödeme alındığında, sipariş başına bir kez |
+| `product.updated` | `products.read` | Ad, fiyat, stok, yayın durumu veya açıklama değiştiğinde |
+| `ticket.created` | `customers.read` | Yeni destek talebi açıldığında |
+
+Ayrıca `install_url` tanımladıysanız oraya `app.installed` ve `app.uninstalled` olayları gider.
 
 Olay gövdesi ve imza doğrulama için [Webhook ve imzalar](/developers/webhooks) sayfasına bakın.
+
+## Mağaza API'si
+
+Uygulamanız mağaza verisine yalnız mağaza sahibinin onayladığı izinlerle erişir. `install_url` tanımlayıp en az bir API izni (`products.*`, `orders.*`, `customers.read`) isterseniz mağaza kurulumda `install_url` adresinize imzalı bir `app.installed` olayı gönderir:
+
+```json
+{
+  "event": "app.installed",
+  "store_id": "st_0123456789abcdef01234567",
+  "store": "https://magaza.ornek.com",
+  "data": {
+    "api_base": "https://magaza.ornek.com/api/apps/v1",
+    "api_token": "gsa_...",
+    "permissions": ["products.read", "orders.read"],
+    "version": "1.0.0"
+  }
+}
+```
+
+Anahtarı yalnız bu olaydan alırsınız; mağaza yalnız özetini saklar. İsteklerde `Authorization: Bearer gsa_...` başlığını kullanın.
+
+| Uç | İzin | Açıklama |
+| --- | --- | --- |
+| `GET /products` | `products.read` | Ürün listesi (sayfalı). |
+| `GET /products/{id}` | `products.read` | Tek ürün. |
+| `PATCH /products/{id}` | `products.write` | Yalnız `price`, `sale_price`, `is_active`. |
+| `GET /orders` | `orders.read` | `payment_status` ve `updated_since` ile süzülebilir. |
+| `GET /orders/{id}` | `orders.read` | Kalemler (`product_id`, `quantity`, `unit_price`). Müşteri bilgisi yalnız `customers.read` ile. |
+| `POST /orders/{id}/notes` | `orders.write` | Siparişe not ekler. |
+
+İstek sınırı dakikada 120'dir. Mağaza sahibi anahtarı istediği an yenileyebilir (eskisi hemen geçersiz olur, yenisi yine `app.installed` ile gelir) veya uygulamayı kapatıp kaldırabilir. Kaldırıldığında `app.uninstalled` gönderilir ve anahtar çalışmaz. Uygulamanın yaptığı yazma işlemleri mağazanın etkinlik kaydına uygulama adıyla düşer.
 
 ## MCP Araçları
 

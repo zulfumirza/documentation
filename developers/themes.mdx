@@ -68,6 +68,15 @@ JavaScript dosyalarında `eval(` ve `new Function(` kullanılamaz.
 * Kaçışsız çıktı (`{!! !!}`): XSS açısından kontrol edilir.
 * Dış kaynaktan yüklenen `<script src="https://...">`.
 
-<Note>
-  Marketplace temalarının mağazalara kurulumu henüz açık değildir. Temalarınızı bugünden gönderip onaylatabilirsiniz; onaylı temalar katalogda görünür.
-</Note>
+## Mağazaya Kurulum
+
+Mağaza sahibi onaylı temayı panelde **Marketplace → tema → Temayı kur** ile kurar. Mağaza paketi indirir, SHA-256 özetini katalogdaki değerle karşılaştırır ve yukarıdaki taramayı yerelde yeniden yapar. Kurulum etkin temayı değiştirmez; etkinleştirme mağaza sahibinindir.
+
+| Dosya | Kurulduğu yer | Nasıl erişilir |
+| --- | --- | --- |
+| `.blade.php`, `theme.json` | `resources/views/themes/{slug}` | Adıyla: `@extends('layouts.app')` |
+| CSS, JS, görsel, font | `public/themes/{slug}` | `{{ asset('themes/{slug}/assets/theme.css') }}` |
+
+`theme.json` içindeki `screenshot` yolu paket içindeki göreli yoldur (`assets/shot.png`); mağaza onu herkese açık yola çevirir. Mağazada aynı adla yerleşik bir tema varsa kurulum reddedilir; benzersiz bir slug seçin.
+
+Yeni sürüm onaylandığında mağaza sahibi aynı ekrandan günceller; eski dosyalar silinip yenileri yazılır. Ücretli temalar satış açılana kadar kurulamaz. Temayı denemek için [test mağazası](/developers/test-store) açabilirsiniz.

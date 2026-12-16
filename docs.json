@@ -100,7 +100,8 @@
               "configuration/discord-integration",
               "configuration/team-staff",
               "configuration/maintenance-mode",
-              "configuration/leaderos-plugin"
+              "configuration/leaderos-plugin",
+              "configuration/ai-byok"
             ]
           }
         ]
@@ -158,6 +159,7 @@
               "developers/app-manifest",
               "developers/webhooks",
               "developers/themes",
+              "developers/test-store",
               "developers/review"
             ]
           }

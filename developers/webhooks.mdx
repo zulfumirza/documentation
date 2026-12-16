@@ -49,6 +49,16 @@ X-GurStore-Signature: t=1765390000,v1=5f1c...e9
 }
 ```
 
+Diğer olayların `data` alanı:
+
+| Olay | `data` |
+| --- | --- |
+| `order.paid` | `order_id`, `order_number`, `total`, `currency`, `payment_method`, `product_ids`. Kalem ayrıntısı için API'de `GET /orders/{id}` kullanın. |
+| `product.updated` | `product_id`, `name`, `slug`, `price`, `sale_price`, `is_active`, `changed` (değişen alanlar) |
+| `ticket.created` | `ticket_id`, `reference`, `subject`, `priority`, `category`, `customer` (`id`, `name`, `email`) |
+| `app.installed` | `api_base`, `api_token`, `permissions`, `version` ([Mağaza API'si](/developers/app-manifest#mağaza-apisi)) |
+| `app.uninstalled` | Boş; bu mağazanın anahtarını silin. |
+
 İmza, `X-GurStore-Signature` başlığındaki zaman damgası (`t`) ile ham gövdenin birleşimidir: `v1 = HMAC_SHA256(imza anahtarı, t + "." + ham gövde)` (hex).
 
 Mağaza yönlendirmeleri izlemez ve 5 saniye içinde 2xx yanıt bekler. Başarısız teslimler mağaza sahibine uygulama kartında gösterilir; olay otomatik olarak yeniden gönderilmez.
